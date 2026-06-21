@@ -1,0 +1,245 @@
+/Users/gurmeher/Documents/development/jepa/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:  10%|█         | 10/100 [00:00<00:00, 91.71it/s]estimating mean stds:  20%|██        | 20/100 [00:00<00:00, 91.71it/s]estimating mean stds:  30%|███       | 30/100 [00:00<00:00, 90.64it/s]estimating mean stds:  40%|████      | 40/100 [00:00<00:00, 91.43it/s]estimating mean stds:  50%|█████     | 50/100 [00:00<00:00, 88.28it/s]estimating mean stds:  59%|█████▉    | 59/100 [00:00<00:00, 81.03it/s]estimating mean stds:  68%|██████▊   | 68/100 [00:00<00:00, 79.75it/s]estimating mean stds:  77%|███████▋  | 77/100 [00:00<00:00, 80.63it/s]estimating mean stds:  86%|████████▌ | 86/100 [00:01<00:00, 81.17it/s]estimating mean stds:  95%|█████████▌| 95/100 [00:01<00:00, 80.62it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 83.83it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+loaded model from ../checkpoints/baseline/epoch=5_sample_step=28672.ckpt
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+Backbone frozen: 1426096 params (no grad)
+DM head params: 141092 (trainable)
+DM dim: 8×8 = 64-dim flattened
+DM Epoch:   0%|          | 0/5 [00:00<?, ?it/s]
+Batch:   0%|          | 0/64 [00:00<?, ?it/s][A/Users/gurmeher/Documents/development/jepa/pldm_repo/../extensions/density_matrix_train.py:304: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  epoch_losses.append(float(loss))
+
+Batch:   2%|▏         | 1/64 [00:00<00:18,  3.44it/s][A
+Batch:   5%|▍         | 3/64 [00:00<00:09,  6.76it/s][A
+Batch:   8%|▊         | 5/64 [00:00<00:07,  8.28it/s][A
+Batch:  11%|█         | 7/64 [00:00<00:06,  9.12it/s][A
+Batch:  14%|█▍        | 9/64 [00:01<00:05,  9.63it/s][A
+Batch:  17%|█▋        | 11/64 [00:01<00:05,  9.97it/s][A
+Batch:  20%|██        | 13/64 [00:01<00:04, 10.23it/s][A
+Batch:  23%|██▎       | 15/64 [00:01<00:04, 10.39it/s][A
+Batch:  27%|██▋       | 17/64 [00:01<00:04, 10.45it/s][A
+Batch:  30%|██▉       | 19/64 [00:01<00:04, 10.55it/s][A
+Batch:  33%|███▎      | 21/64 [00:02<00:04, 10.50it/s][A
+Batch:  36%|███▌      | 23/64 [00:02<00:03, 10.49it/s][A
+Batch:  39%|███▉      | 25/64 [00:02<00:03, 10.56it/s][A
+Batch:  42%|████▏     | 27/64 [00:02<00:03, 10.66it/s][A
+Batch:  45%|████▌     | 29/64 [00:02<00:03, 10.72it/s][A
+Batch:  48%|████▊     | 31/64 [00:03<00:03, 10.67it/s][A
+Batch:  52%|█████▏    | 33/64 [00:03<00:02, 10.73it/s][A
+Batch:  55%|█████▍    | 35/64 [00:03<00:02, 10.69it/s][A
+Batch:  58%|█████▊    | 37/64 [00:03<00:02, 10.72it/s][A
+Batch:  61%|██████    | 39/64 [00:03<00:02, 10.75it/s][A
+Batch:  64%|██████▍   | 41/64 [00:04<00:02, 10.78it/s][A
+Batch:  67%|██████▋   | 43/64 [00:04<00:01, 10.73it/s][A
+Batch:  70%|███████   | 45/64 [00:04<00:01, 10.76it/s][A
+Batch:  73%|███████▎  | 47/64 [00:04<00:01, 10.78it/s][A
+Batch:  77%|███████▋  | 49/64 [00:04<00:01, 10.81it/s][A
+Batch:  80%|███████▉  | 51/64 [00:04<00:01, 10.81it/s][A
+Batch:  83%|████████▎ | 53/64 [00:05<00:01, 10.79it/s][A
+Batch:  86%|████████▌ | 55/64 [00:05<00:00, 10.80it/s][A
+Batch:  89%|████████▉ | 57/64 [00:05<00:00, 10.80it/s][A
+Batch:  92%|█████████▏| 59/64 [00:05<00:00, 10.81it/s][A
+Batch:  95%|█████████▌| 61/64 [00:05<00:00, 10.81it/s][A
+Batch:  98%|█████████▊| 63/64 [00:06<00:00, 10.78it/s][A
+                                                      [ADM Epoch:  20%|██        | 1/5 [00:06<00:24,  6.18s/it]Epoch 1: dm_loss=0.675523
+
+Batch:   0%|          | 0/64 [00:00<?, ?it/s][A
+Batch:   3%|▎         | 2/64 [00:00<00:05, 10.87it/s][A
+Batch:   6%|▋         | 4/64 [00:00<00:05, 10.81it/s][A
+Batch:   9%|▉         | 6/64 [00:00<00:05, 10.76it/s][A
+Batch:  12%|█▎        | 8/64 [00:00<00:05, 10.83it/s][A
+Batch:  16%|█▌        | 10/64 [00:00<00:04, 10.86it/s][A
+Batch:  19%|█▉        | 12/64 [00:01<00:04, 10.88it/s][A
+Batch:  22%|██▏       | 14/64 [00:01<00:04, 10.88it/s][A
+Batch:  25%|██▌       | 16/64 [00:01<00:04, 10.89it/s][A
+Batch:  28%|██▊       | 18/64 [00:01<00:04, 10.90it/s][A
+Batch:  31%|███▏      | 20/64 [00:01<00:04, 10.90it/s][A
+Batch:  34%|███▍      | 22/64 [00:02<00:03, 10.91it/s][A
+Batch:  38%|███▊      | 24/64 [00:02<00:03, 10.90it/s][A
+Batch:  41%|████      | 26/64 [00:02<00:03, 10.89it/s][A
+Batch:  44%|████▍     | 28/64 [00:02<00:03, 10.91it/s][A
+Batch:  47%|████▋     | 30/64 [00:02<00:03, 10.94it/s][A
+Batch:  50%|█████     | 32/64 [00:02<00:02, 10.95it/s][A
+Batch:  53%|█████▎    | 34/64 [00:03<00:02, 10.95it/s][A
+Batch:  56%|█████▋    | 36/64 [00:03<00:02, 10.90it/s][A
+Batch:  59%|█████▉    | 38/64 [00:03<00:02, 10.89it/s][A
+Batch:  62%|██████▎   | 40/64 [00:03<00:02, 10.92it/s][A
+Batch:  66%|██████▌   | 42/64 [00:03<00:02, 10.90it/s][A
+Batch:  69%|██████▉   | 44/64 [00:04<00:01, 10.90it/s][A
+Batch:  72%|███████▏  | 46/64 [00:04<00:01, 10.91it/s][A
+Batch:  75%|███████▌  | 48/64 [00:04<00:01, 10.91it/s][A
+Batch:  78%|███████▊  | 50/64 [00:04<00:01, 10.91it/s][A
+Batch:  81%|████████▏ | 52/64 [00:04<00:01, 10.92it/s][A
+Batch:  84%|████████▍ | 54/64 [00:05<00:00, 10.09it/s][A
+Batch:  88%|████████▊ | 56/64 [00:05<00:00, 10.32it/s][A
+Batch:  91%|█████████ | 58/64 [00:05<00:00, 10.52it/s][A
+Batch:  94%|█████████▍| 60/64 [00:05<00:00, 10.67it/s][A
+Batch:  97%|█████████▋| 62/64 [00:05<00:00, 10.77it/s][A
+Batch: 100%|██████████| 64/64 [00:05<00:00, 10.84it/s][A
+                                                      [ADM Epoch:  40%|████      | 2/5 [00:12<00:18,  6.02s/it]Epoch 2: dm_loss=0.726319
+
+Batch:   0%|          | 0/64 [00:00<?, ?it/s][A
+Batch:   3%|▎         | 2/64 [00:00<00:05, 11.05it/s][A
+Batch:   6%|▋         | 4/64 [00:00<00:05, 11.04it/s][A
+Batch:   9%|▉         | 6/64 [00:00<00:05, 11.03it/s][A
+Batch:  12%|█▎        | 8/64 [00:00<00:05, 11.01it/s][A
+Batch:  16%|█▌        | 10/64 [00:00<00:04, 11.01it/s][A
+Batch:  19%|█▉        | 12/64 [00:01<00:04, 10.96it/s][A
+Batch:  22%|██▏       | 14/64 [00:01<00:04, 10.95it/s][A
+Batch:  25%|██▌       | 16/64 [00:01<00:04, 10.97it/s][A
+Batch:  28%|██▊       | 18/64 [00:01<00:04, 10.98it/s][A
+Batch:  31%|███▏      | 20/64 [00:01<00:03, 11.01it/s][A
+Batch:  34%|███▍      | 22/64 [00:02<00:03, 11.00it/s][A
+Batch:  38%|███▊      | 24/64 [00:02<00:03, 11.01it/s][A
+Batch:  41%|████      | 26/64 [00:02<00:03, 11.03it/s][A
+Batch:  44%|████▍     | 28/64 [00:02<00:03, 11.02it/s][A
+Batch:  47%|████▋     | 30/64 [00:02<00:03, 10.97it/s][A
+Batch:  50%|█████     | 32/64 [00:02<00:02, 10.85it/s][A
+Batch:  53%|█████▎    | 34/64 [00:03<00:02, 10.88it/s][A
+Batch:  56%|█████▋    | 36/64 [00:03<00:02, 10.92it/s][A
+Batch:  59%|█████▉    | 38/64 [00:03<00:02, 10.93it/s][A
+Batch:  62%|██████▎   | 40/64 [00:03<00:02, 10.95it/s][A
+Batch:  66%|██████▌   | 42/64 [00:03<00:02, 10.97it/s][A
+Batch:  69%|██████▉   | 44/64 [00:04<00:01, 10.93it/s][A
+Batch:  72%|███████▏  | 46/64 [00:04<00:01, 10.83it/s][A
+Batch:  75%|███████▌  | 48/64 [00:04<00:01, 10.83it/s][A
+Batch:  78%|███████▊  | 50/64 [00:04<00:01, 10.88it/s][A
+Batch:  81%|████████▏ | 52/64 [00:04<00:01, 10.88it/s][A
+Batch:  84%|████████▍ | 54/64 [00:04<00:00, 10.88it/s][A
+Batch:  88%|████████▊ | 56/64 [00:05<00:00, 10.74it/s][A
+Batch:  91%|█████████ | 58/64 [00:05<00:00, 10.63it/s][A
+Batch:  94%|█████████▍| 60/64 [00:05<00:00, 10.73it/s][A
+Batch:  97%|█████████▋| 62/64 [00:05<00:00, 10.80it/s][A
+Batch: 100%|██████████| 64/64 [00:05<00:00, 10.86it/s][A
+                                                      [ADM Epoch:  60%|██████    | 3/5 [00:17<00:11,  5.95s/it]Epoch 3: dm_loss=0.687880
+
+Batch:   0%|          | 0/64 [00:00<?, ?it/s][A
+Batch:   3%|▎         | 2/64 [00:00<00:05, 10.92it/s][A
+Batch:   6%|▋         | 4/64 [00:00<00:05, 10.93it/s][A
+Batch:   9%|▉         | 6/64 [00:00<00:05, 10.99it/s][A
+Batch:  12%|█▎        | 8/64 [00:00<00:05, 11.02it/s][A
+Batch:  16%|█▌        | 10/64 [00:00<00:04, 11.06it/s][A
+Batch:  19%|█▉        | 12/64 [00:01<00:04, 11.05it/s][A
+Batch:  22%|██▏       | 14/64 [00:01<00:04, 11.01it/s][A
+Batch:  25%|██▌       | 16/64 [00:01<00:04, 10.99it/s][A
+Batch:  28%|██▊       | 18/64 [00:01<00:04, 10.99it/s][A
+Batch:  31%|███▏      | 20/64 [00:01<00:04, 10.99it/s][A
+Batch:  34%|███▍      | 22/64 [00:02<00:03, 10.77it/s][A
+Batch:  38%|███▊      | 24/64 [00:02<00:03, 10.69it/s][A
+Batch:  41%|████      | 26/64 [00:02<00:03, 10.76it/s][A
+Batch:  44%|████▍     | 28/64 [00:02<00:03, 10.81it/s][A
+Batch:  47%|████▋     | 30/64 [00:02<00:03, 10.85it/s][A
+Batch:  50%|█████     | 32/64 [00:02<00:02, 10.86it/s][A
+Batch:  53%|█████▎    | 34/64 [00:03<00:02, 10.89it/s][A
+Batch:  56%|█████▋    | 36/64 [00:03<00:02, 10.91it/s][A
+Batch:  59%|█████▉    | 38/64 [00:03<00:02, 10.92it/s][A
+Batch:  62%|██████▎   | 40/64 [00:03<00:02, 10.92it/s][A
+Batch:  66%|██████▌   | 42/64 [00:03<00:02, 10.91it/s][A
+Batch:  69%|██████▉   | 44/64 [00:04<00:01, 10.91it/s][A
+Batch:  72%|███████▏  | 46/64 [00:04<00:01, 10.91it/s][A
+Batch:  75%|███████▌  | 48/64 [00:04<00:01, 10.91it/s][A
+Batch:  78%|███████▊  | 50/64 [00:04<00:01, 10.92it/s][A
+Batch:  81%|████████▏ | 52/64 [00:04<00:01, 10.92it/s][A
+Batch:  84%|████████▍ | 54/64 [00:04<00:00, 10.90it/s][A
+Batch:  88%|████████▊ | 56/64 [00:05<00:00, 10.92it/s][A
+Batch:  91%|█████████ | 58/64 [00:05<00:00, 10.92it/s][A
+Batch:  94%|█████████▍| 60/64 [00:05<00:00, 10.93it/s][A
+Batch:  97%|█████████▋| 62/64 [00:05<00:00, 10.95it/s][A
+Batch: 100%|██████████| 64/64 [00:05<00:00, 10.92it/s][A
+                                                      [ADM Epoch:  80%|████████  | 4/5 [00:23<00:05,  5.92s/it]Epoch 4: dm_loss=0.616993
+
+Batch:   0%|          | 0/64 [00:00<?, ?it/s][A
+Batch:   3%|▎         | 2/64 [00:00<00:05, 10.88it/s][A
+Batch:   6%|▋         | 4/64 [00:00<00:05, 10.88it/s][A
+Batch:   9%|▉         | 6/64 [00:00<00:05, 10.88it/s][A
+Batch:  12%|█▎        | 8/64 [00:00<00:05, 10.91it/s][A
+Batch:  16%|█▌        | 10/64 [00:00<00:04, 10.91it/s][A
+Batch:  19%|█▉        | 12/64 [00:01<00:04, 10.92it/s][A
+Batch:  22%|██▏       | 14/64 [00:01<00:04, 10.92it/s][A
+Batch:  25%|██▌       | 16/64 [00:01<00:04, 10.93it/s][A
+Batch:  28%|██▊       | 18/64 [00:01<00:04, 10.93it/s][A
+Batch:  31%|███▏      | 20/64 [00:01<00:04, 10.94it/s][A
+Batch:  34%|███▍      | 22/64 [00:02<00:03, 10.96it/s][A
+Batch:  38%|███▊      | 24/64 [00:02<00:03, 10.96it/s][A
+Batch:  41%|████      | 26/64 [00:02<00:03, 10.98it/s][A
+Batch:  44%|████▍     | 28/64 [00:02<00:03, 10.97it/s][A
+Batch:  47%|████▋     | 30/64 [00:02<00:03, 10.96it/s][A
+Batch:  50%|█████     | 32/64 [00:02<00:02, 10.96it/s][A
+Batch:  53%|█████▎    | 34/64 [00:03<00:02, 10.97it/s][A
+Batch:  56%|█████▋    | 36/64 [00:03<00:02, 10.94it/s][A
+Batch:  59%|█████▉    | 38/64 [00:03<00:02, 10.96it/s][A
+Batch:  62%|██████▎   | 40/64 [00:03<00:02, 10.97it/s][A
+Batch:  66%|██████▌   | 42/64 [00:03<00:02, 10.97it/s][A
+Batch:  69%|██████▉   | 44/64 [00:04<00:01, 10.98it/s][A
+Batch:  72%|███████▏  | 46/64 [00:04<00:01, 10.96it/s][A
+Batch:  75%|███████▌  | 48/64 [00:04<00:01, 10.96it/s][A
+Batch:  78%|███████▊  | 50/64 [00:04<00:01, 10.96it/s][A
+Batch:  81%|████████▏ | 52/64 [00:04<00:01, 10.94it/s][A
+Batch:  84%|████████▍ | 54/64 [00:04<00:00, 10.94it/s][A
+Batch:  88%|████████▊ | 56/64 [00:05<00:00, 10.95it/s][A
+Batch:  91%|█████████ | 58/64 [00:05<00:00, 10.93it/s][A
+Batch:  94%|█████████▍| 60/64 [00:05<00:00, 10.94it/s][A
+Batch:  97%|█████████▋| 62/64 [00:05<00:00, 10.96it/s][A
+Batch: 100%|██████████| 64/64 [00:05<00:00, 10.97it/s][A
+                                                      [ADM Epoch: 100%|██████████| 5/5 [00:29<00:00,  5.89s/it]DM Epoch: 100%|██████████| 5/5 [00:29<00:00,  5.93s/it]
+Epoch 5: dm_loss=0.444839
+DM head saved: ../checkpoints/dm_jepa/dm_head.pt

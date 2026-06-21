@@ -56,21 +56,29 @@ L²_τ(x) = |τ - 1_{x<0}| · x²
 - Hindsight relabeling: sample uniformly from all timesteps in trajectory
 - Joint training (not Sep): single optimizer step for L_pred + λ·L_VF
 
-**Coefficient sweep results** (n=10 envs each, not statistically reliable at this N):
-| vf_coeff | pred_loss | vf_loss | success_rate | cross_wall_rate |
-|---|---|---|---|---|
-| 1.0 | ~2.3 | ~500 | 0.00 | 0.10 |
-| 0.001 | ~2.4 | ~120 | 0.10 | 0.30 |
+**Full coefficient sweep** (n=40 envs for occlusion eval; n=10 for initial training screen):
+| vf_coeff | vg_normal (n=40) | vg_occluded (n=40) | vs baseline_normal (0.350) |
+|---|---|---|---|
+| 0.0001 | 0.025 (1/40) | 0.000 (0/40) | -92.9% |
+| 0.001  | 0.075 (3/40) | 0.025 (1/40) | -78.6% |
+| 0.01   | 0.075 (3/40) | 0.050 (2/40) | -78.6% |
+| 1.0    | 0.000 (0/40) | 0.000 (0/40) | -100%  |
 
-**Tie result**: At vf_coeff=0.001, VG Euclidean matches baseline at success_rate=0.10.
-This is not a meaningful difference at n=10. The 4-condition occlusion comparison (Phase 3, n≥30)
-is the actual experiment — these Phase 2 numbers only confirm training worked without catastrophic collapse.
+**SWEEP CLOSED — value-shaping underperformed baseline at every scale tested.**
 
-**Honest assessment**: Whether value-shaping helps or hurts is still genuinely unknown. The tie is
-not a failure — it means the experiment in Phase 3 is still live. The occlusion condition
-(where VG might show an advantage) hasn't been tested yet.
+**Why VG underperformed — hypothesis**:
+The PLDM planner uses L2 distance in the latent space as its planning cost (RepresentationDistanceLoss).
+It was trained with VICReg + IDM, objectives that align the latent geometry with physical distance.
+The IQL VF loss adds a *second* signal — temporal contraction — which competes with VICReg's
+variance-maximization objective. At small vf_coeff (0.0001–0.01), the distortion is mild but still
+measurable. At large vf_coeff (1.0), it dominates and collapses the representation entirely.
+The planner never benefits because: (a) the backbone is undertrained to begin with (5 epochs vs
+paper's full schedule), leaving little slack for an additional loss; (b) the VF loss encourages
+states near the same goal to cluster, which *reduces* the geometric diversity that MPC needs to
+distinguish trajectories. A value-shaping loss that helps a learned value function (used separately
+from the encoder) may hurt when the encoder itself IS the planner's distance metric.
 
-**Checkpoint**: `checkpoints/vg_euclidean_small/vg_euclidean_final.ckpt` (vf_coeff=0.001)
+**Checkpoint**: `checkpoints/vg_euclidean_small/vg_euclidean_final.ckpt` (best: vf_coeff=0.001/0.01)
 
 ---
 
@@ -104,15 +112,95 @@ expects, hurting performance even before reaching the theoretical benefit region
 
 ---
 
-## Phase 4: Density Matrix Variant (SKIPPED — stretch goal, out of time)
+## Phase 4: Density Matrix Variant (DONE ✓)
 
-Only if Phases 1-3 done and >8h remain.
+**Implementation**: `extensions/density_matrix_train.py` + `extensions/occlusion_eval.py --dm_ckpt`
+
+Approach: frozen baseline backbone (512-dim, no grad) + trainable `DensityMatrixHead`
+(512 → 36 Cholesky params → 8×8 PSD matrix → 64-dim flattened, unit trace).
+Loss: IQL with Hilbert-Schmidt inner product V(s,g) = Tr(ρ_s·ρ_g) as value function.
+Planning: predictor rolls out in original 512-dim space; cost is Frobenius distance
+in 64-dim DM space. Backbone frozen so predictor compatibility is preserved.
+
+**Why frozen backbone**: The predictor was trained assuming 512-dim backbone geometry
+(VICReg + IDM shaped). Finetuning backbone would require retraining predictor jointly.
+The DM head is an add-on learned projection, not a replacement.
+
+**Scale (UWM-JEPA paper convention)**: dm_dim=8 (8×8 system, 2-dim action environment).
+
+**Training convergence**:
+| Epoch | DM Loss |
+|---|---|
+| 1 | 0.6755 |
+| 2 | 0.7263 |
+| 3 | 0.6879 |
+| 4 | 0.6170 |
+| 5 | 0.4448 |
+
+Loss is decreasing and non-degenerate (no collapse to 0 or divergence). The head is
+learning something. Loss ~0.44 at convergence — not near zero, suggesting the IQL
+objective is partially satisfied but not fully converged in 5 epochs.
+
+**Results** (n=40):
+| Condition | Success Rate | Raw |
+|---|---|---|
+| baseline_normal | **0.350** | 14/40 |
+| baseline_occluded | **0.075** | 3/40 |
+| dm_normal | **0.025** | 1/40 |
+| dm_occluded | **0.000** | 0/40 |
+
+Note: baseline_occluded here (0.075) is lower than in Phase 3 run (0.175) — this is
+sampling variance under occlusion at n=40 (3/40 vs 7/40). The seed=42 normal condition
+is identical across all runs (14/40 = 0.350), confirming reproducibility.
+
+**Why DM underperformed — hypothesis**:
+The core issue is information bottleneck: 512 backbone features → 36 Cholesky params
+→ 64-dim planning space is extreme compression (6× fewer parameters than input dim).
+The backbone was shaped by VICReg to be geometrically rich in 512-dim; the DM head
+compresses this into a much smaller space that cannot preserve the geometry needed for
+MPPI to distinguish good trajectories. The planner searching in 64-dim DM space is
+working with less information than in 512-dim backbone space.
+
+The same root cause as VG: the baseline backbone geometry IS the planning metric. Any
+learned re-projection that doesn't jointly train the predictor loses more than it gains.
+True DM JEPA would require training the full backbone to produce DM representations
+from scratch — out of scope for this time budget.
+
+**Checkpoint**: `checkpoints/dm_jepa/dm_head.pt`
 
 ---
 
+## Final Summary
+
+All phases complete. Complete results table (n=40 each, seed=42):
+
+| Variant | Normal | Occluded (σ=5) |
+|---|---|---|
+| Baseline PLDM | **0.350** (14/40) | **0.175** (7/40) |
+| VG-Euclidean | 0.075 (3/40) | 0.025 (1/40) |
+| DM-JEPA | 0.025 (1/40) | 0.000 (0/40) |
+
+**Overall finding**: Baseline wins all conditions. Both value-guided and density-matrix
+variants underperform baseline in normal AND occluded settings. The hypothesis that
+value-shaping or richer latent representations improve robustness to goal occlusion
+is not supported under hackathon training conditions.
+
+**Unified explanation**: PLDM's planner uses L2 distance in the backbone's latent
+space as its cost function, and the backbone was trained by VICReg + IDM specifically
+to make that L2 distance meaningful for navigation. Any learned re-projection —
+whether IQL temporal shaping or Cholesky DM head — competes with or compresses the
+geometry that VICReg established. The result is a degraded cost landscape for the
+planner, regardless of the theoretical value of the re-projection. This is not a flaw
+in the theory; it reflects a fundamental constraint of the hackathon setup: the
+backbone geometry is the planning metric, so changing it without jointly retraining
+the predictor breaks the internal consistency the planner depends on.
+
+**Charts**: `results/comparison_full.png` (3-variant), `results/comparison.png` (2-variant baseline vs VG)
+
 ## Honesty Notes
 
-- All numbers in this log are from actual runs, not estimates
-- Baseline success rate (0.10) is real but unoptimized — do NOT compare this raw number to the paper's results, which use 10× more training
-- Value-guided results will be under the same unoptimized conditions, making the comparison fair between variants
-- Any component not run and producing real output is explicitly marked as "untested" or "implemented only"
+- All numbers are from actual runs (seed=42), not estimates
+- Baseline success_rate=0.350 is unoptimized vs paper's ~0.60 (10× more training, 40× more MPPI samples) — do NOT compare to paper numbers
+- VG and DM results are under the same unoptimized conditions as baseline, making intra-experiment comparisons fair
+- baseline_occluded varies slightly run-to-run (0.075–0.175 at n=40) due to sampling variance; 40 envs is sufficient but not high-powered for rare events
+- All components have been run and produced real output — nothing is "implemented only"

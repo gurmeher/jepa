@@ -1,0 +1,476 @@
+/Users/gurmeher/Documents/development/jepa/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+Building PLDM trainer for variant='euclidean'...
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:  10%|█         | 10/100 [00:00<00:00, 95.30it/s]estimating mean stds:  20%|██        | 20/100 [00:00<00:00, 96.12it/s]estimating mean stds:  30%|███       | 30/100 [00:00<00:00, 96.41it/s]estimating mean stds:  40%|████      | 40/100 [00:00<00:00, 95.85it/s]estimating mean stds:  50%|█████     | 50/100 [00:00<00:00, 95.47it/s]estimating mean stds:  60%|██████    | 60/100 [00:00<00:00, 95.20it/s]estimating mean stds:  70%|███████   | 70/100 [00:00<00:00, 94.82it/s]estimating mean stds:  80%|████████  | 80/100 [00:00<00:00, 94.91it/s]estimating mean stds:  90%|█████████ | 90/100 [00:00<00:00, 94.92it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 94.57it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 95.09it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+EMA target encoder created.
+
+=== Value-Guided JEPA Training (variant=euclidean) ===
+τ=0.8, γ=0.98, vf_coeff=0.01
+Output: /Users/gurmeher/Documents/development/jepa/checkpoints/vg_euclidean_coeff001
+
+Epoch:   0%|          | 0/6 [00:00<?, ?it/s]
+Batch: 0it [00:00, ?it/s][A/Users/gurmeher/Documents/development/jepa/pldm_repo/../extensions/value_guided_train.py:319: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  "pred_loss": float(pred_loss),
+
+Batch: 1it [00:01,  1.27s/it][A
+Batch: 2it [00:02,  1.01s/it][A
+Batch: 3it [00:02,  1.11it/s][A
+Batch: 4it [00:03,  1.15it/s][A
+Batch: 5it [00:04,  1.20it/s][A
+Batch: 6it [00:05,  1.24it/s][A
+Batch: 7it [00:05,  1.26it/s][A
+Batch: 8it [00:06,  1.27it/s][A
+Batch: 9it [00:07,  1.28it/s][A
+Batch: 10it [00:08,  1.29it/s][A
+Batch: 11it [00:09,  1.30it/s][A
+Batch: 12it [00:09,  1.30it/s][A
+Batch: 13it [00:10,  1.30it/s][A
+Batch: 14it [00:11,  1.31it/s][A
+Batch: 15it [00:12,  1.31it/s][A
+Batch: 16it [00:12,  1.31it/s][A
+Batch: 17it [00:13,  1.31it/s][A
+Batch: 18it [00:14,  1.31it/s][A
+Batch: 19it [00:15,  1.31it/s][A
+Batch: 20it [00:15,  1.31it/s][A
+Batch: 21it [00:16,  1.31it/s][A
+Batch: 22it [00:17,  1.31it/s][A
+Batch: 23it [00:18,  1.31it/s][A
+Batch: 24it [00:18,  1.31it/s][A
+Batch: 25it [00:19,  1.30it/s][A
+Batch: 26it [00:20,  1.30it/s][A
+Batch: 27it [00:21,  1.29it/s][A
+Batch: 28it [00:22,  1.28it/s][A
+Batch: 29it [00:22,  1.29it/s][A
+Batch: 30it [00:23,  1.30it/s][A
+Batch: 31it [00:24,  1.30it/s][A
+Batch: 32it [00:25,  1.30it/s][A
+Batch: 33it [00:25,  1.30it/s][A
+Batch: 34it [00:26,  1.30it/s][A
+Batch: 35it [00:27,  1.30it/s][A
+Batch: 36it [00:28,  1.29it/s][A
+Batch: 37it [00:29,  1.29it/s][A
+Batch: 38it [00:29,  1.29it/s][A
+Batch: 39it [00:30,  1.30it/s][A
+Batch: 40it [00:31,  1.30it/s][A
+Batch: 41it [00:32,  1.30it/s][A
+Batch: 42it [00:32,  1.30it/s][A
+Batch: 43it [00:33,  1.31it/s][A
+Batch: 44it [00:34,  1.31it/s][A
+Batch: 45it [00:35,  1.30it/s][A
+Batch: 46it [00:35,  1.31it/s][A
+Batch: 47it [00:36,  1.31it/s][A
+Batch: 48it [00:37,  1.31it/s][A
+Batch: 49it [00:38,  1.31it/s][A
+Batch: 50it [00:38,  1.31it/s][A
+Batch: 51it [00:39,  1.31it/s][A
+Batch: 52it [00:40,  1.31it/s][A
+Batch: 53it [00:41,  1.31it/s][A
+Batch: 54it [00:42,  1.31it/s][A
+Batch: 55it [00:42,  1.31it/s][A
+Batch: 56it [00:43,  1.31it/s][A
+Batch: 57it [00:44,  1.31it/s][A
+Batch: 58it [00:45,  1.31it/s][A
+Batch: 59it [00:45,  1.31it/s][A
+Batch: 60it [00:46,  1.31it/s][A
+Batch: 61it [00:47,  1.31it/s][A
+Batch: 62it [00:48,  1.31it/s][A
+Batch: 63it [00:48,  1.31it/s][A
+Batch: 64it [00:49,  1.31it/s][A
+                              [AEpoch:  17%|█▋        | 1/6 [00:49<04:08, 49.68s/it]Epoch 0: pred=3.0268 vf=671.9042 total=9.7458
+
+Batch: 0it [00:00, ?it/s][A
+Batch: 1it [00:00,  1.29it/s][A
+Batch: 2it [00:01,  1.29it/s][A
+Batch: 3it [00:02,  1.29it/s][A
+Batch: 4it [00:03,  1.30it/s][A
+Batch: 5it [00:03,  1.30it/s][A
+Batch: 6it [00:04,  1.31it/s][A
+Batch: 7it [00:05,  1.31it/s][A
+Batch: 8it [00:06,  1.31it/s][A
+Batch: 9it [00:06,  1.31it/s][A
+Batch: 10it [00:07,  1.31it/s][A
+Batch: 11it [00:08,  1.31it/s][A
+Batch: 12it [00:09,  1.31it/s][A
+Batch: 13it [00:09,  1.31it/s][A
+Batch: 14it [00:10,  1.30it/s][A
+Batch: 15it [00:11,  1.30it/s][A
+Batch: 16it [00:12,  1.30it/s][A
+Batch: 17it [00:13,  1.30it/s][A
+Batch: 18it [00:13,  1.31it/s][A
+Batch: 19it [00:14,  1.30it/s][A
+Batch: 20it [00:15,  1.31it/s][A
+Batch: 21it [00:16,  1.31it/s][A
+Batch: 22it [00:16,  1.31it/s][A
+Batch: 23it [00:17,  1.31it/s][A
+Batch: 24it [00:18,  1.31it/s][A
+Batch: 25it [00:19,  1.31it/s][A
+Batch: 26it [00:19,  1.30it/s][A
+Batch: 27it [00:20,  1.31it/s][A
+Batch: 28it [00:21,  1.31it/s][A
+Batch: 29it [00:22,  1.30it/s][A
+Batch: 30it [00:22,  1.30it/s][A
+Batch: 31it [00:23,  1.30it/s][A
+Batch: 32it [00:24,  1.31it/s][A
+Batch: 33it [00:25,  1.31it/s][A
+Batch: 34it [00:26,  1.31it/s][A
+Batch: 35it [00:26,  1.31it/s][A
+Batch: 36it [00:27,  1.31it/s][A
+Batch: 37it [00:28,  1.31it/s][A
+Batch: 38it [00:29,  1.31it/s][A
+Batch: 39it [00:29,  1.30it/s][A
+Batch: 40it [00:30,  1.29it/s][A
+Batch: 41it [00:31,  1.29it/s][A
+Batch: 42it [00:32,  1.29it/s][A
+Batch: 43it [00:33,  1.29it/s][A
+Batch: 44it [00:33,  1.30it/s][A
+Batch: 45it [00:34,  1.29it/s][A
+Batch: 46it [00:35,  1.28it/s][A
+Batch: 47it [00:36,  1.28it/s][A
+Batch: 48it [00:36,  1.28it/s][A
+Batch: 49it [00:37,  1.28it/s][A
+Batch: 50it [00:38,  1.27it/s][A
+Batch: 51it [00:39,  1.27it/s][A
+Batch: 52it [00:40,  1.28it/s][A
+Batch: 53it [00:40,  1.28it/s][A
+Batch: 54it [00:41,  1.28it/s][A
+Batch: 55it [00:42,  1.28it/s][A
+Batch: 56it [00:43,  1.28it/s][A
+Batch: 57it [00:43,  1.28it/s][A
+Batch: 58it [00:44,  1.29it/s][A
+Batch: 59it [00:45,  1.29it/s][A
+Batch: 60it [00:46,  1.29it/s][A
+Batch: 61it [00:47,  1.29it/s][A
+Batch: 62it [00:47,  1.29it/s][A
+Batch: 63it [00:48,  1.29it/s][A
+Batch: 64it [00:49,  1.29it/s][A
+                              [AEpoch:  33%|███▎      | 2/6 [01:39<03:18, 49.51s/it]Epoch 1: pred=2.7167 vf=157.6729 total=4.2934
+
+Batch: 0it [00:00, ?it/s][A
+Batch: 1it [00:00,  1.28it/s][A
+Batch: 2it [00:01,  1.28it/s][A
+Batch: 3it [00:02,  1.28it/s][A
+Batch: 4it [00:03,  1.28it/s][A
+Batch: 5it [00:03,  1.28it/s][A
+Batch: 6it [00:04,  1.28it/s][A
+Batch: 7it [00:05,  1.28it/s][A
+Batch: 8it [00:06,  1.28it/s][A
+Batch: 9it [00:07,  1.28it/s][A
+Batch: 10it [00:07,  1.27it/s][A
+Batch: 11it [00:08,  1.27it/s][A
+Batch: 12it [00:09,  1.27it/s][A
+Batch: 13it [00:10,  1.27it/s][A
+Batch: 14it [00:10,  1.27it/s][A
+Batch: 15it [00:11,  1.26it/s][A
+Batch: 16it [00:12,  1.25it/s][A
+Batch: 17it [00:13,  1.26it/s][A
+Batch: 18it [00:14,  1.26it/s][A
+Batch: 19it [00:14,  1.26it/s][A
+Batch: 20it [00:15,  1.25it/s][A
+Batch: 21it [00:16,  1.25it/s][A
+Batch: 22it [00:17,  1.25it/s][A
+Batch: 23it [00:18,  1.24it/s][A
+Batch: 24it [00:19,  1.23it/s][A
+Batch: 25it [00:19,  1.23it/s][A
+Batch: 26it [00:20,  1.23it/s][A
+Batch: 27it [00:21,  1.21it/s][A
+Batch: 28it [00:22,  1.21it/s][A
+Batch: 29it [00:23,  1.21it/s][A
+Batch: 30it [00:23,  1.22it/s][A
+Batch: 31it [00:24,  1.21it/s][A
+Batch: 32it [00:25,  1.21it/s][A
+Batch: 33it [00:26,  1.21it/s][A
+Batch: 34it [00:27,  1.21it/s][A
+Batch: 35it [00:28,  1.21it/s][A
+Batch: 36it [00:28,  1.21it/s][A
+Batch: 37it [00:29,  1.21it/s][A
+Batch: 38it [00:30,  1.20it/s][A
+Batch: 39it [00:31,  1.20it/s][A
+Batch: 40it [00:32,  1.19it/s][A
+Batch: 41it [00:33,  1.20it/s][A
+Batch: 42it [00:33,  1.20it/s][A
+Batch: 43it [00:34,  1.20it/s][A
+Batch: 44it [00:35,  1.18it/s][A
+Batch: 45it [00:36,  1.18it/s][A
+Batch: 46it [00:37,  1.18it/s][A
+Batch: 47it [00:38,  1.19it/s][A
+Batch: 48it [00:39,  1.19it/s][A
+Batch: 49it [00:39,  1.17it/s][A
+Batch: 50it [00:40,  1.15it/s][A
+Batch: 51it [00:41,  1.16it/s][A
+Batch: 52it [00:42,  1.16it/s][A
+Batch: 53it [00:43,  1.17it/s][A
+Batch: 54it [00:44,  1.16it/s][A
+Batch: 55it [00:45,  1.16it/s][A
+Batch: 56it [00:45,  1.16it/s][A
+Batch: 57it [00:46,  1.16it/s][A
+Batch: 58it [00:47,  1.16it/s][A
+Batch: 59it [00:48,  1.15it/s][A
+Batch: 60it [00:49,  1.13it/s][A
+Batch: 61it [00:50,  1.13it/s][A
+Batch: 62it [00:51,  1.14it/s][A
+Batch: 63it [00:52,  1.13it/s][A
+Batch: 64it [00:53,  1.15it/s][A
+                              [AEpoch:  50%|█████     | 3/6 [02:32<02:33, 51.11s/it]Epoch 2: pred=2.6468 vf=165.1618 total=4.2984
+
+Batch: 0it [00:00, ?it/s][A
+Batch: 1it [00:00,  1.16it/s][A
+Batch: 2it [00:01,  1.15it/s][A
+Batch: 3it [00:02,  1.14it/s][A
+Batch: 4it [00:03,  1.14it/s][A
+Batch: 5it [00:04,  1.15it/s][A
+Batch: 6it [00:05,  1.15it/s][A
+Batch: 7it [00:06,  1.15it/s][A
+Batch: 8it [00:06,  1.15it/s][A
+Batch: 9it [00:07,  1.13it/s][A
+Batch: 10it [00:08,  1.10it/s][A
+Batch: 11it [00:09,  1.08it/s][A
+Batch: 12it [00:10,  1.04it/s][A
+Batch: 13it [00:11,  1.01it/s][A
+Batch: 14it [00:12,  1.01s/it][A
+Batch: 15it [00:14,  1.03s/it][A
+Batch: 16it [00:15,  1.02s/it][A
+Batch: 17it [00:16,  1.02s/it][A
+Batch: 18it [00:17,  1.02s/it][A
+Batch: 19it [00:18,  1.02s/it][A
+Batch: 20it [00:19,  1.02s/it][A
+Batch: 21it [00:20,  1.02s/it][A
+Batch: 22it [00:21,  1.03s/it][A
+Batch: 23it [00:22,  1.02s/it][A
+Batch: 24it [00:23,  1.02s/it][A
+Batch: 25it [00:24,  1.02s/it][A
+Batch: 26it [00:25,  1.02s/it][A
+Batch: 27it [00:26,  1.01s/it][A
+Batch: 28it [00:27,  1.01s/it][A
+Batch: 29it [00:28,  1.02s/it][A
+Batch: 30it [00:29,  1.02s/it][A
+Batch: 31it [00:30,  1.01s/it][A
+Batch: 32it [00:31,  1.01s/it][A
+Batch: 33it [00:32,  1.01s/it][A
+Batch: 34it [00:33,  1.01s/it][A
+Batch: 35it [00:34,  1.00s/it][A
+Batch: 36it [00:35,  1.01s/it][A
+Batch: 37it [00:36,  1.02s/it][A
+Batch: 38it [00:37,  1.02s/it][A
+Batch: 39it [00:38,  1.02s/it][A
+Batch: 40it [00:39,  1.02s/it][A
+Batch: 41it [00:40,  1.02s/it][A
+Batch: 42it [00:41,  1.02s/it][A
+Batch: 43it [00:42,  1.02s/it][A
+Batch: 44it [00:43,  1.04s/it][A
+Batch: 45it [00:44,  1.06s/it][A
+Batch: 46it [00:45,  1.06s/it][A
+Batch: 47it [00:46,  1.05s/it][A
+Batch: 48it [00:47,  1.05s/it][A
+Batch: 49it [00:48,  1.04s/it][A
+Batch: 50it [00:49,  1.05s/it][A
+Batch: 51it [00:50,  1.04s/it][A
+Batch: 52it [00:51,  1.03s/it][A
+Batch: 53it [00:52,  1.02s/it][A
+Batch: 54it [00:53,  1.02s/it][A
+Batch: 55it [00:54,  1.02s/it][A
+Batch: 56it [00:55,  1.02s/it][A
+Batch: 57it [00:57,  1.02s/it][A
+Batch: 58it [00:58,  1.03s/it][A
+Batch: 59it [00:59,  1.03s/it][A
+Batch: 60it [01:00,  1.03s/it][A
+Batch: 61it [01:01,  1.03s/it][A
+Batch: 62it [01:02,  1.04s/it][A
+Batch: 63it [01:03,  1.05s/it][A
+Batch: 64it [01:04,  1.05s/it][A
+                              [AEpoch:  67%|██████▋   | 4/6 [03:36<01:52, 56.33s/it]Epoch 3: pred=2.5818 vf=336.3413 total=5.9452
+
+Batch: 0it [00:00, ?it/s][A
+Batch: 1it [00:00,  1.00it/s][A
+Batch: 2it [00:02,  1.04s/it][A
+Batch: 3it [00:03,  1.07s/it][A
+Batch: 4it [00:04,  1.05s/it][A
+Batch: 5it [00:05,  1.04s/it][A
+Batch: 6it [00:06,  1.04s/it][A
+Batch: 7it [00:07,  1.04s/it][A
+Batch: 8it [00:08,  1.03s/it][A
+Batch: 9it [00:09,  1.02s/it][A
+Batch: 10it [00:10,  1.02s/it][A
+Batch: 11it [00:11,  1.02s/it][A
+Batch: 12it [00:12,  1.01s/it][A
+Batch: 13it [00:13,  1.02s/it][A
+Batch: 14it [00:14,  1.02s/it][A
+Batch: 15it [00:15,  1.01s/it][A
+Batch: 16it [00:16,  1.01s/it][A
+Batch: 17it [00:17,  1.02s/it][A
+Batch: 18it [00:18,  1.02s/it][A
+Batch: 19it [00:19,  1.02s/it][A
+Batch: 20it [00:20,  1.02s/it][A
+Batch: 21it [00:21,  1.01s/it][A
+Batch: 22it [00:22,  1.02s/it][A
+Batch: 23it [00:23,  1.02s/it][A
+Batch: 24it [00:24,  1.02s/it][A
+Batch: 25it [00:25,  1.01s/it][A
+Batch: 26it [00:26,  1.02s/it][A
+Batch: 27it [00:27,  1.02s/it][A
+Batch: 28it [00:28,  1.01s/it][A
+Batch: 29it [00:29,  1.01s/it][A
+Batch: 30it [00:30,  1.01s/it][A
+Batch: 31it [00:31,  1.01s/it][A
+Batch: 32it [00:32,  1.01s/it][A
+Batch: 33it [00:33,  1.01s/it][A
+Batch: 34it [00:34,  1.01s/it][A
+Batch: 35it [00:35,  1.01s/it][A
+Batch: 36it [00:36,  1.01s/it][A
+Batch: 37it [00:37,  1.01s/it][A
+Batch: 38it [00:38,  1.01s/it][A
+Batch: 39it [00:39,  1.01s/it][A
+Batch: 40it [00:40,  1.01s/it][A
+Batch: 41it [00:41,  1.01s/it][A
+Batch: 42it [00:42,  1.02s/it][A
+Batch: 43it [00:43,  1.03s/it][A
+Batch: 44it [00:44,  1.03s/it][A
+Batch: 45it [00:45,  1.02s/it][A
+Batch: 46it [00:46,  1.02s/it][A
+Batch: 47it [00:47,  1.02s/it][A
+Batch: 48it [00:48,  1.02s/it][A
+Batch: 49it [00:49,  1.02s/it][A
+Batch: 50it [00:50,  1.01s/it][A
+Batch: 51it [00:51,  1.01s/it][A
+Batch: 52it [00:52,  1.02s/it][A
+Batch: 53it [00:54,  1.03s/it][A
+Batch: 54it [00:55,  1.03s/it][A
+Batch: 55it [00:56,  1.02s/it][A
+Batch: 56it [00:57,  1.02s/it][A
+Batch: 57it [00:58,  1.02s/it][A
+Batch: 58it [00:59,  1.02s/it][A
+Batch: 59it [01:00,  1.03s/it][A
+Batch: 60it [01:01,  1.02s/it][A
+Batch: 61it [01:02,  1.01s/it][A
+Batch: 62it [01:03,  1.01s/it][A
+Batch: 63it [01:04,  1.01s/it][A
+Batch: 64it [01:05,  1.03s/it][A
+                              [AEpoch:  83%|████████▎ | 5/6 [04:41<00:59, 59.54s/it]Epoch 4: pred=2.5282 vf=428.2078 total=6.8103
+
+Batch: 0it [00:00, ?it/s][A
+Batch: 1it [00:01,  1.02s/it][A
+Batch: 2it [00:02,  1.02s/it][A
+Batch: 3it [00:03,  1.02s/it][A
+Batch: 4it [00:04,  1.02s/it][A
+Batch: 5it [00:05,  1.03s/it][A
+Batch: 6it [00:06,  1.02s/it][A
+Batch: 7it [00:07,  1.00s/it][A
+Batch: 8it [00:08,  1.00it/s][A
+Batch: 9it [00:09,  1.01s/it][A
+Batch: 10it [00:10,  1.01s/it][A
+Batch: 11it [00:11,  1.00s/it][A
+Batch: 12it [00:12,  1.00s/it][A
+Batch: 13it [00:13,  1.00s/it][A
+Batch: 14it [00:14,  1.01s/it][A
+Batch: 15it [00:15,  1.01s/it][A
+Batch: 16it [00:16,  1.00s/it][A
+Batch: 17it [00:17,  1.01s/it][A
+Batch: 18it [00:18,  1.01s/it][A
+Batch: 19it [00:19,  1.01s/it][A
+Batch: 20it [00:20,  1.01s/it][A
+Batch: 21it [00:21,  1.01s/it][A
+Batch: 22it [00:22,  1.00s/it][A
+Batch: 23it [00:23,  1.00it/s][A
+Batch: 24it [00:24,  1.00it/s][A
+Batch: 25it [00:25,  1.01s/it][A
+Batch: 26it [00:26,  1.02s/it][A
+Batch: 27it [00:27,  1.01s/it][A
+Batch: 28it [00:28,  1.01s/it][A
+Batch: 29it [00:29,  1.00s/it][A
+Batch: 30it [00:30,  1.01s/it][A
+Batch: 31it [00:31,  1.01s/it][A
+Batch: 32it [00:32,  1.01s/it][A
+Batch: 33it [00:33,  1.01s/it][A
+Batch: 34it [00:34,  1.01s/it][A
+Batch: 35it [00:35,  1.01s/it][A
+Batch: 36it [00:36,  1.01s/it][A
+Batch: 37it [00:37,  1.01s/it][A
+Batch: 38it [00:38,  1.04s/it][A
+Batch: 39it [00:39,  1.06s/it][A
+Batch: 40it [00:40,  1.06s/it][A
+Batch: 41it [00:41,  1.04s/it][A
+Batch: 42it [00:42,  1.03s/it][A
+Batch: 43it [00:43,  1.03s/it][A
+Batch: 44it [00:44,  1.03s/it][A
+Batch: 45it [00:45,  1.03s/it][A
+Batch: 46it [00:46,  1.02s/it][A
+Batch: 47it [00:47,  1.03s/it][A
+Batch: 48it [00:48,  1.03s/it][A
+Batch: 49it [00:49,  1.03s/it][A
+Batch: 50it [00:50,  1.02s/it][A
+Batch: 51it [00:51,  1.02s/it][A
+Batch: 52it [00:52,  1.03s/it][A
+Batch: 53it [00:53,  1.03s/it][A
+Batch: 54it [00:54,  1.03s/it][A
+Batch: 55it [00:55,  1.04s/it][A
+Batch: 56it [00:56,  1.03s/it][A
+Batch: 57it [00:57,  1.02s/it][A
+Batch: 58it [00:59,  1.03s/it][A
+Batch: 59it [01:00,  1.04s/it][A
+Batch: 60it [01:01,  1.03s/it][A
+Batch: 61it [01:02,  1.04s/it][A
+Batch: 62it [01:03,  1.04s/it][A
+Batch: 63it [01:04,  1.04s/it][A
+Batch: 64it [01:05,  1.03s/it][A
+                              [AEpoch: 100%|██████████| 6/6 [05:46<00:00, 61.48s/it]Epoch: 100%|██████████| 6/6 [05:46<00:00, 57.82s/it]
+Epoch 5: pred=2.5125 vf=692.9939 total=9.4425
+
+Checkpoint saved: /Users/gurmeher/Documents/development/jepa/checkpoints/vg_euclidean_coeff001/vg_euclidean_final.ckpt

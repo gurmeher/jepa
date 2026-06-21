@@ -1,0 +1,38 @@
+{
+  "baseline_normal": {
+    "success_rate": 0.0,
+    "n_envs": 2,
+    "noise_std": 0.0,
+    "successes": [
+      0,
+      0
+    ]
+  },
+  "baseline_occluded": {
+    "success_rate": 0.0,
+    "n_envs": 2,
+    "noise_std": 5.0,
+    "successes": [
+      0,
+      0
+    ]
+  },
+  "dm_normal": {
+    "success_rate": 0.0,
+    "n_envs": 2,
+    "noise_std": 0.0,
+    "successes": [
+      0,
+      0
+    ]
+  },
+  "dm_occluded": {
+    "success_rate": 0.0,
+    "n_envs": 2,
+    "noise_std": 5.0,
+    "successes": [
+      0,
+      0
+    ]
+  }
+}

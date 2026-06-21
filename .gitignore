@@ -1,5 +1,9 @@
 venv/
-checkpoints/
+checkpoints/baseline/
+checkpoints/vg_euclidean_small/
+checkpoints/vg_euclidean_coeff0001/
+checkpoints/vg_euclidean_coeff001/
+checkpoints/dm_jepa_tmp/
 data/
 pldm_repo/
 __pycache__/

@@ -413,110 +413,78 @@ def run_simple_mpc(
     n_mppi_samples: int = 50,
     max_plan_length: int = 24,
     noise_std: float = 0.0,
+    dm_head=None,
 ) -> list:
     """
     Simplified MPPI planning loop adapted from PLDM's WallMPCEvaluator.
 
     Goal occlusion: if noise_std > 0, corrupt the goal latent before planning.
-    This tests whether value-shaped geometry provides robustness to goal uncertainty.
+
+    DM mode: if dm_head is provided, the planning cost is computed in the
+    density matrix space (64-dim flattened 8×8 PSD matrix) using Frobenius
+    distance. The predictor still rolls out in 512-dim backbone space; only
+    the cost projection changes.
 
     Args:
-        noise_std: Gaussian noise std added to goal latent encoding.
-                   0.0 = normal; > 0 = occluded/corrupted goal
+        noise_std: Gaussian noise std added to goal latent (0.0 = normal)
+        dm_head: optional DensityMatrixHead; if set, cost uses DM Frobenius distance
     """
-    from pldm.planning.planners.mppi_torch import MPPI
     from pldm.models.utils import flatten_conv_output
 
     model.eval()
+    if dm_head is not None:
+        dm_head.eval()
     successes = []
 
     for env in envs:
-        # Get initial obs and true goal
-        # NormEvalWrapper.reset() returns just obs (tensor), not a tuple
         obs = env.reset()
         obs_t = obs.unsqueeze(0).to(DEVICE)
         target_obs = env.get_target_obs().unsqueeze(0).to(DEVICE)
 
-        # Encode goal (with optional noise)
         with torch.no_grad():
-            goal_enc = model.backbone(target_obs).obs_component
-            goal_enc = flatten_conv_output(goal_enc)  # (1, repr_dim)
+            goal_enc_backbone = model.backbone(target_obs).obs_component
+            goal_enc_backbone = flatten_conv_output(goal_enc_backbone)  # (1, 512)
 
             if noise_std > 0:
-                # Occlusion: corrupt goal latent
-                # DESIGN DECISION: Gaussian noise in latent space simulates
-                # goal position uncertainty (e.g., partial observation, sensor noise)
-                goal_enc = goal_enc + torch.randn_like(goal_enc) * noise_std
+                goal_enc_backbone = goal_enc_backbone + torch.randn_like(goal_enc_backbone) * noise_std
 
-        # Simple MPPI loop
-        noise_sigma = torch.eye(2).to(DEVICE) * 12.0
+            # Planning cost target: either DM projection or raw backbone encoding
+            if dm_head is not None:
+                goal_enc = dm_head(goal_enc_backbone)  # (1, 64)
+            else:
+                goal_enc = goal_enc_backbone           # (1, 512)
 
-        def dynamics(state, action):
-            # Flatten state, predict next state
-            if state.dim() == 3:
-                state = state.squeeze(1)
-            pred = model.predictor.forward_multiple(
-                state.unsqueeze(0), action.unsqueeze(0).permute(1, 0, 2), T=1
-            )
-            return pred.predictions[0].squeeze(0)
-
-        def cost_fn(state, action, t):
-            # Distance to goal in latent space
-            # state shape: (K, repr_dim)
-            if state.dim() == 3:
-                state = state.squeeze(1)
-            diff = state - goal_enc.expand(state.shape[0], -1)
-            return diff.pow(2).sum(-1)
-
-        # Initial state encoding
-        with torch.no_grad():
-            curr_obs = obs_t
-            if curr_obs.dim() == 5:
-                curr_obs = curr_obs.squeeze(1)
-            curr_state = model.backbone(curr_obs).obs_component
-            curr_state = flatten_conv_output(curr_state)  # (1, repr_dim)
-
-        mppi = MPPI(
-            dynamics=None,  # We handle dynamics manually
-            running_cost=None,
-            nx=curr_state.shape[-1],
-            noise_sigma=noise_sigma,
-            num_samples=n_mppi_samples,
-            horizon=max_plan_length,
-            lambda_=0.005,
-            device=DEVICE,
-        )
-
-        # Run planning steps
         reached_goal = False
         try:
             for step in range(n_steps):
                 with torch.no_grad():
                     curr_obs = obs_t
                     curr_state = model.backbone(curr_obs).obs_component
-                    curr_state = flatten_conv_output(curr_state)  # (1, D)
+                    curr_state = flatten_conv_output(curr_state)  # (1, 512)
 
-                # Plan using MPPI cost
                 def rollout_cost(actions):
-                    # actions: (K, H, A)
                     K, H, A = actions.shape
-                    state = curr_state.expand(K, -1)  # (K, D)
+                    state = curr_state.expand(K, -1)  # (K, 512)
                     total_cost = torch.zeros(K).to(DEVICE)
                     for h in range(H):
                         act = actions[:, h, :]
                         with torch.no_grad():
                             pred = model.predictor.forward_multiple(
-                                state.unsqueeze(0),  # (1, K, D)
+                                state.unsqueeze(0),  # (1, K, 512)
                                 act.unsqueeze(0),    # (1, K, 2)
                                 T=1,
                             )
-                            # predictions shape: (T+1, K, D); [0]=initial, [-1]=next
-                            state = pred.predictions[-1]
-                        diff = state - goal_enc.expand(K, -1)
-                        total_cost += diff.pow(2).sum(-1)
+                            state = pred.predictions[-1]  # (K, 512)
+                            # Project to cost space
+                            if dm_head is not None:
+                                cost_state = dm_head(state)           # (K, 64)
+                                cost_goal  = goal_enc.expand(K, -1)  # (K, 64)
+                            else:
+                                cost_state = state
+                                cost_goal  = goal_enc.expand(K, -1)
+                        total_cost += (cost_state - cost_goal).pow(2).sum(-1)
                     return total_cost
 
-                # Sample random actions and pick best
                 K = n_mppi_samples
                 H = min(max_plan_length, n_steps - step)
                 actions_sample = torch.randn(K, H, 2).to(DEVICE) * 2.45
@@ -538,13 +506,99 @@ def run_simple_mpc(
     return successes
 
 
+def run_dm_comparison(
+    config_path: str,
+    baseline_ckpt: str,
+    dm_head_ckpt: str,
+    n_envs: int = 40,
+    n_steps: int = 30,
+    occlusion_noise_std: float = 5.0,
+    n_mppi_samples: int = 50,
+    output_path: str = None,
+) -> dict:
+    """
+    Run 4-condition comparison for the density matrix variant:
+      baseline_normal, baseline_occluded, dm_normal, dm_occluded
+
+    The DM variant uses the same baseline backbone + predictor but replaces
+    the planning cost with DM Frobenius distance in 64-dim space.
+    """
+    from pldm_envs.wall.evaluation.create_envs import construct_eval_envs
+    import sys
+    sys.path.insert(0, str(Path(__file__).parent))
+    from density_matrix_train import load_dm_head
+
+    dm_head = load_dm_head(dm_head_ckpt)
+
+    results = {}
+
+    # Load model once (same for both baseline and DM — same backbone)
+    cfg = omegaconf_parse_files_vals(TrainConfig, [config_path], [
+        "eval_only=true",
+        f"load_checkpoint_path={baseline_ckpt}",
+        "output_dir=occlusion_dm",
+    ])
+    cfg.wandb = False
+    cfg.compile_model = False
+    trainer = Trainer(cfg)
+    model = trainer.model.level1
+    normalizer = trainer.ds.normalizer
+
+    for variant_name, use_dm in [("baseline", False), ("dm", True)]:
+        for condition in ["normal", "occluded"]:
+            noise_std = 0.0 if condition == "normal" else occlusion_noise_std
+            key = f"{variant_name}_{condition}"
+
+            print(f"\n{'='*50}")
+            print(f"Running: {key} (noise_std={noise_std}, dm={use_dm})")
+            print(f"{'='*50}")
+
+            envs = construct_eval_envs(
+                seed=42,
+                wall_config=cfg.data.wall_config,
+                n_envs=n_envs,
+                level="medium",
+                normalizer=normalizer,
+            )
+
+            successes = run_simple_mpc(
+                model=model,
+                envs=envs,
+                normalizer=normalizer,
+                n_steps=n_steps,
+                n_mppi_samples=n_mppi_samples,
+                noise_std=noise_std,
+                dm_head=dm_head if use_dm else None,
+            )
+
+            success_rate = float(np.mean(successes))
+            results[key] = {
+                "success_rate": success_rate,
+                "n_envs": n_envs,
+                "noise_std": noise_std,
+                "successes": [int(s) for s in successes],
+            }
+            print(f"{key}: {success_rate:.3f} ({sum(successes)}/{n_envs})")
+
+    if output_path:
+        Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+        with open(output_path, "w") as f:
+            json.dump(results, f, indent=2)
+        print(f"\nResults saved to {output_path}")
+
+    return results
+
+
 # ── CLI ─────────────────────────────────────────────────────────────────────
 
 def parse_args():
     p = argparse.ArgumentParser(description="Occlusion evaluation for JEPA variants")
     p.add_argument("--config", required=True, help="Path to baseline_mac.yaml")
     p.add_argument("--baseline_ckpt", required=True)
-    p.add_argument("--vg_ckpt", required=True)
+    p.add_argument("--vg_ckpt", default=None,
+                   help="VG checkpoint (required unless --dm_ckpt is set)")
+    p.add_argument("--dm_ckpt", default=None,
+                   help="DM head checkpoint — runs DM comparison mode instead of VG mode")
     p.add_argument("--n_envs", type=int, default=10)
     p.add_argument("--n_steps", type=int, default=30)
     p.add_argument("--n_mppi_samples", type=int, default=50)
@@ -556,18 +610,36 @@ def parse_args():
 
 if __name__ == "__main__":
     args = parse_args()
-    results = run_occlusion_comparison(
-        config_path=args.config,
-        baseline_ckpt=args.baseline_ckpt,
-        vg_ckpt=args.vg_ckpt,
-        n_envs=args.n_envs,
-        n_steps=args.n_steps,
-        n_mppi_samples=args.n_mppi_samples,
-        occlusion_noise_std=args.occlusion_noise_std,
-        output_path=args.output or str(
-            Path(__file__).parent.parent / "results" / "occlusion_results.json"
-        ),
-    )
+
+    if args.dm_ckpt:
+        # Density matrix comparison mode
+        results = run_dm_comparison(
+            config_path=args.config,
+            baseline_ckpt=args.baseline_ckpt,
+            dm_head_ckpt=args.dm_ckpt,
+            n_envs=args.n_envs,
+            n_steps=args.n_steps,
+            occlusion_noise_std=args.occlusion_noise_std,
+            n_mppi_samples=args.n_mppi_samples,
+            output_path=args.output or str(
+                Path(__file__).parent.parent / "results" / "occlusion_dm_results.json"
+            ),
+        )
+    else:
+        if not args.vg_ckpt:
+            raise ValueError("Either --vg_ckpt or --dm_ckpt must be provided")
+        results = run_occlusion_comparison(
+            config_path=args.config,
+            baseline_ckpt=args.baseline_ckpt,
+            vg_ckpt=args.vg_ckpt,
+            n_envs=args.n_envs,
+            n_steps=args.n_steps,
+            n_mppi_samples=args.n_mppi_samples,
+            occlusion_noise_std=args.occlusion_noise_std,
+            output_path=args.output or str(
+                Path(__file__).parent.parent / "results" / "occlusion_results.json"
+            ),
+        )
 
     print("\n" + "="*60)
     print("OCCLUSION COMPARISON RESULTS")
