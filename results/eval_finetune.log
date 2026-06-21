@@ -1,0 +1,264 @@
+/Users/gurmeher/Documents/development/jepa/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+Gym has been unmaintained since 2022 and does not support NumPy 2.0 amongst other critical functionality.
+Please upgrade to Gymnasium, the maintained drop-in replacement of Gym, or contact the authors of your software and request that they upgrade.
+Users of this version of Gym should be able to simply replace 'import gym' with 'import gymnasium as gym' in the vast majority of cases.
+See the migration guide at https://gymnasium.farama.org/introduction/migration_guide/ for additional information.
+
+==================================================
+Running: baseline_normal (noise_std=0.0)
+==================================================
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:   9%|▉         | 9/100 [00:00<00:01, 89.72it/s]estimating mean stds:  19%|█▉        | 19/100 [00:00<00:00, 89.97it/s]estimating mean stds:  28%|██▊       | 28/100 [00:00<00:00, 89.79it/s]estimating mean stds:  38%|███▊      | 38/100 [00:00<00:00, 89.95it/s]estimating mean stds:  47%|████▋     | 47/100 [00:00<00:00, 89.73it/s]estimating mean stds:  56%|█████▌    | 56/100 [00:00<00:00, 89.18it/s]estimating mean stds:  65%|██████▌   | 65/100 [00:00<00:00, 88.97it/s]estimating mean stds:  74%|███████▍  | 74/100 [00:00<00:00, 88.79it/s]estimating mean stds:  83%|████████▎ | 83/100 [00:00<00:00, 88.81it/s]estimating mean stds:  92%|█████████▏| 92/100 [00:01<00:00, 88.80it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 89.13it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+loaded model from ../checkpoints/baseline/epoch=5_sample_step=28672.ckpt
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+baseline_normal: success_rate=0.350 (14/40)
+
+==================================================
+Running: baseline_occluded (noise_std=5.0)
+==================================================
+Logger already initialized, skipping
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:   9%|▉         | 9/100 [00:00<00:01, 87.86it/s]estimating mean stds:  18%|█▊        | 18/100 [00:00<00:00, 86.92it/s]estimating mean stds:  27%|██▋       | 27/100 [00:00<00:00, 88.21it/s]estimating mean stds:  37%|███▋      | 37/100 [00:00<00:00, 89.79it/s]estimating mean stds:  47%|████▋     | 47/100 [00:00<00:00, 90.78it/s]estimating mean stds:  57%|█████▋    | 57/100 [00:00<00:00, 91.35it/s]estimating mean stds:  67%|██████▋   | 67/100 [00:00<00:00, 91.62it/s]estimating mean stds:  77%|███████▋  | 77/100 [00:00<00:00, 91.80it/s]estimating mean stds:  87%|████████▋ | 87/100 [00:00<00:00, 92.05it/s]estimating mean stds:  97%|█████████▋| 97/100 [00:01<00:00, 91.53it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 90.85it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+loaded model from ../checkpoints/baseline/epoch=5_sample_step=28672.ckpt
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+baseline_occluded: success_rate=0.075 (3/40)
+
+==================================================
+Running: vg_normal (noise_std=0.0)
+==================================================
+Logger already initialized, skipping
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:  10%|█         | 10/100 [00:00<00:00, 95.89it/s]estimating mean stds:  20%|██        | 20/100 [00:00<00:00, 95.41it/s]estimating mean stds:  30%|███       | 30/100 [00:00<00:00, 90.60it/s]estimating mean stds:  40%|████      | 40/100 [00:00<00:00, 80.43it/s]estimating mean stds:  49%|████▉     | 49/100 [00:00<00:00, 69.09it/s]estimating mean stds:  57%|█████▋    | 57/100 [00:00<00:00, 62.31it/s]estimating mean stds:  65%|██████▌   | 65/100 [00:00<00:00, 64.93it/s]estimating mean stds:  73%|███████▎  | 73/100 [00:01<00:00, 68.64it/s]estimating mean stds:  81%|████████  | 81/100 [00:01<00:00, 71.22it/s]estimating mean stds:  89%|████████▉ | 89/100 [00:01<00:00, 72.73it/s]estimating mean stds:  98%|█████████▊| 98/100 [00:01<00:00, 76.25it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 73.95it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+loaded model from ../checkpoints/vg_finetune/vg_euclidean_final.ckpt
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+vg_normal: success_rate=0.250 (10/40)
+
+==================================================
+Running: vg_occluded (noise_std=5.0)
+==================================================
+Logger already initialized, skipping
+Loaded offline data with 4096 samples
+Data episode length: 16
+Episode length: 16
+Slices per traj: 1
+4096 samples in offline_wall dataset
+estimating mean stds:   0%|          | 0/100 [00:00<?, ?it/s]estimating mean stds:  10%|█         | 10/100 [00:00<00:00, 95.13it/s]estimating mean stds:  20%|██        | 20/100 [00:00<00:00, 95.24it/s]estimating mean stds:  30%|███       | 30/100 [00:00<00:00, 90.38it/s]estimating mean stds:  40%|████      | 40/100 [00:00<00:00, 86.85it/s]estimating mean stds:  50%|█████     | 50/100 [00:00<00:00, 88.15it/s]estimating mean stds:  60%|██████    | 60/100 [00:00<00:00, 90.14it/s]estimating mean stds:  70%|███████   | 70/100 [00:00<00:00, 84.16it/s]estimating mean stds:  79%|███████▉  | 79/100 [00:00<00:00, 81.13it/s]estimating mean stds:  88%|████████▊ | 88/100 [00:01<00:00, 80.92it/s]estimating mean stds:  97%|█████████▋| 97/100 [00:01<00:00, 81.79it/s]estimating mean stds: 100%|██████████| 100/100 [00:01<00:00, 85.04it/s]
+Inferred input_dim: torch.Size([2, 65, 65])
+loaded model from ../checkpoints/vg_finetune/vg_euclidean_final.ckpt
+HJEPA(
+  (level1): JEPA(
+    (backbone): ImpalaEncoder(
+      (stack_blocks): ModuleList(
+        (0): ResnetStack(
+          (initial_conv): Conv2d(2, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(16, 16, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (1): ResnetStack(
+          (initial_conv): Conv2d(16, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+        (2): ResnetStack(
+          (initial_conv): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+          (blocks): ModuleList(
+            (0-1): 2 x ResnetBlock(
+              (conv1): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+              (conv2): Conv2d(32, 32, kernel_size=(3, 3), stride=(1, 1), padding=(1, 1))
+            )
+          )
+          (max_pool): MaxPool2d(kernel_size=3, stride=2, padding=1, dilation=1, ceil_mode=False)
+        )
+      )
+      (dropout): Identity()
+      (mlp): Linear(in_features=2592, out_features=512, bias=True)
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+    )
+    (predictor): RNNPredictorV2(
+      (final_ln): LayerNorm((512,), eps=1e-05, elementwise_affine=True)
+      (rnn): GRU(2, 512)
+    )
+  )
+)
+number of params: 2218672
+number of l1 predictor params: 793600
+number of l1 backbone params: 1426096
+vg_occluded: success_rate=0.050 (2/40)
+
+Results saved to ../results/occlusion_finetune.json
+
+============================================================
+OCCLUSION COMPARISON RESULTS
+============================================================
+  baseline_normal               : 0.350 (14/40)
+  baseline_occluded             : 0.075 (3/40)
+  vg_normal                     : 0.250 (10/40)
+  vg_occluded                   : 0.050 (2/40)
+============================================================
