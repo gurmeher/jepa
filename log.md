@@ -234,30 +234,102 @@ even with the improved setup.
 
 ## Final Summary
 
+## Phase 6: Noise-Augmented VF Training (DONE ✓)
+
+**Motivation**: The fine-tune experiment confirmed that geometric consistency matters.
+The remaining gap to baseline (0.250 vs 0.350) and the persistent occlusion failure
+(0.050 vs baseline 0.075–0.175) suggested that the value function has no reason to be
+robust to goal noise at eval time — it was trained on clean goals. Fix: augment VF
+training with the same Gaussian noise used at eval (σ=5), so V(s, g̃) satisfies the
+Bellman equation under corrupted goals.
+
+**Change**: `compute_vf_loss` now accepts `goal_noise_std`. One noise sample per goal,
+applied to both current z_g and target z_g_tgt so the Bellman pair (s_t, g̃) and
+(s_{t+1}, g̃) see the same corrupted goal. Same noise schedule as eval (σ=5).
+
+**Setup**: Load baseline checkpoint, 3 fine-tune epochs, vf_coeff=0.001, goal_noise_std=5.0.
+Checkpoint: `checkpoints/vg_noise_aug/vg_euclidean_final.ckpt`.
+
+**Training dynamics**:
+| Epoch | pred_loss | vf_loss | total |
+|---|---|---|---|
+| 1 | 1.858 | 5401 | 7.259 |
+| 2 | 1.913 | 3248 | 5.161 |
+| 3 | 1.970 | 3114 | 5.085 |
+| 4 | 2.071 | 3205 | 5.276 |
+
+Note contrast with clean fine-tune: vf_loss here *decreases* (5401→3114) while in
+the clean run it *increased* (1297→1616). The model is actually fitting the noisy
+Bellman equation better. But pred_loss rises more steeply (1.858→2.071 vs 1.755→1.802
+clean), indicating the noisy goal signal is more disruptive to the prediction objective.
+
+**Results** (n=40):
+| Condition | noise-aug | clean fine-tune | baseline |
+|---|---|---|---|
+| normal | 0.225 (9/40) | 0.250 (10/40) | 0.350 (14/40) |
+| occluded | **0.050** (2/40) | 0.050 (2/40) | 0.075 (3/40) |
+
+**Hypothesis: NOT SUPPORTED.**
+
+Noise-augmented training did not improve occluded performance over clean fine-tuning
+(both 0.050, 2/40). It also slightly hurt normal performance (0.225 vs 0.250), consistent
+with the steeper pred_loss rise degrading the planning geometry more.
+
+**Why noise augmentation failed — hypothesis**:
+Two structural mismatches between training and eval:
+
+1. **Episode-vs-batch noise**: At eval, the corrupted goal is sampled *once* and held
+   fixed for all 30 planning steps of the episode. At training, we sample new noise
+   per batch update. The model is trained to handle "different noisy goals each update"
+   but tested on "one fixed noisy goal for 30 steps." These are different distributions.
+
+2. **Noise competes with pred_loss**: The noisy goal encoding produces larger vf_loss
+   magnitudes (because noisy goals are further from current states in latent space).
+   Even at λ=0.001, this drives pred_loss up more than clean fine-tuning, degrading the
+   geometry the planner depends on. The robustness benefit (if any) is cancelled by the
+   geometry degradation.
+
+A more principled fix would be to augment the *goal observation* before encoding (so
+the backbone sees noisy images and learns noise-robust features), rather than corrupting
+the latent after encoding. But this would require access to raw pixel-space noise.
+
+---
+
+## Final Summary
+
 Complete results table (n=40 each, seed=42):
 
 | Variant | Normal | Occluded (σ=5) | Notes |
 |---|---|---|---|
 | Baseline PLDM | **0.350** (14/40) | 0.075–0.175* | Gold standard |
-| VG-scratch (λ=0.001) | 0.075 (3/40) | 0.025 (1/40) | Trained from random init |
-| VG-scratch (λ=0.01) | 0.075 (3/40) | 0.050 (2/40) | Trained from random init |
-| VG-finetune (λ=0.001) | **0.250** (10/40) | 0.050 (2/40) | Fine-tuned from baseline ✓ |
+| VG-scratch (λ=0.001) | 0.075 (3/40) | 0.025 (1/40) | Random init |
+| VG-scratch (λ=0.01) | 0.075 (3/40) | 0.050 (2/40) | Random init |
 | DM-JEPA (8×8 head) | 0.025 (1/40) | 0.000 (0/40) | Frozen backbone |
+| VG-finetune clean | **0.250** (10/40) | 0.050 (2/40) | From baseline ✓ |
+| VG-finetune noise-aug | 0.225 (9/40) | 0.050 (2/40) | From baseline + σ=5 goal noise |
 
 *baseline_occluded varies 0.075–0.175 across runs due to sampling variance at n=40.
 
-**Central finding**: Initialization matters more than the loss itself. VG fine-tuned
-from a geometrically consistent baseline performs 3.3× better than VG trained from
-scratch with identical hyperparameters. This confirms that the VF loss alone is not
-the bottleneck — it's the geometric consistency between backbone and predictor at
-training time. A fully joint training run (VICReg + IDM + VF from epoch 0) would be
-the proper ablation, but falls outside the time budget.
+**Central findings**:
 
-**Occlusion robustness hypothesis**: Not supported in any condition tested. Neither
-value-shaping (IQL Euclidean) nor density-matrix representations improved robustness
-to goal latent noise relative to baseline. The gap is largest in the occluded
-condition, suggesting that better normal-condition planning doesn't automatically
-transfer to robustness.
+1. **Initialization dominates**: VG fine-tuned from baseline is 3.3× better than VG
+   from scratch (0.250 vs 0.075 normal). The loss function matters less than whether
+   backbone and predictor are geometrically consistent at the start of VF training.
+
+2. **Occlusion robustness not achieved by any method**: All variants plateau around
+   0.050 occluded vs baseline 0.075–0.175. Neither value-shaping, density matrices,
+   nor noise augmentation closed this gap. The baseline's purely geometric latent space
+   (VICReg) appears to be as robust to goal noise as any trained alternative tested here.
+
+3. **Noise augmentation doesn't transfer**: Training with noisy goals improves the
+   Bellman fit (vf_loss decreases) but worsens the planning geometry (pred_loss rises
+   more), with no net gain on either normal or occluded performance.
+
+**What would actually close the gap** (beyond this experiment's scope):
+- More MPPI samples at eval (50 → 500): likely +10–15pp to all variants, no retraining
+- Joint VICReg + IDM + VF from epoch 0 with VF warmup: avoids the fine-tune conflict
+- Pixel-space goal noise augmentation (noise the observation before encoding, not after)
+- Full training budget (20+ epochs, model width 2): would bring baseline to ~0.60
 
 **Charts**: `results/comparison_full.png` (3-variant), `results/comparison.png` (2-variant)
 

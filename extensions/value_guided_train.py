@@ -104,6 +104,7 @@ class ValueGuidedTrainer:
         n_goals: int = 4,
         ema_decay: float = 0.995,
         goal_reach_eps: float = 0.1,
+        goal_noise_std: float = 0.0,
         epochs: Optional[int] = None,
         output_dir: Optional[str] = None,
         load_checkpoint: Optional[str] = None,
@@ -127,6 +128,7 @@ class ValueGuidedTrainer:
         self.n_goals = n_goals
         self.ema_decay = ema_decay
         self.goal_reach_eps = goal_reach_eps
+        self.goal_noise_std = goal_noise_std
 
         # IQL hyperparams (exact from paper)
         if variant == "euclidean":
@@ -175,6 +177,7 @@ class ValueGuidedTrainer:
         s_t: torch.Tensor,
         s_tp1: torch.Tensor,
         goals: torch.Tensor,
+        goal_noise_std: float = 0.0,
     ) -> torch.Tensor:
         """
         Compute L_VF for a batch. Encodes observations via backbone.
@@ -183,6 +186,10 @@ class ValueGuidedTrainer:
             s_t:    (batch, C, H, W) current observations
             s_tp1:  (batch, C, H, W) next observations
             goals:  (n_goals, C, H, W) goal observations
+            goal_noise_std: if > 0, corrupt goal latent with Gaussian noise (same std
+                            as eval occlusion). One noise sample per goal, shared across
+                            current and target to keep the Bellman pair consistent:
+                            V(s_t, g̃) = -1 + γ·V̄(s_{t+1}, g̃) where g̃ = g + ε.
         """
         B = s_t.shape[0]
         n_goals = goals.shape[0]
@@ -196,6 +203,13 @@ class ValueGuidedTrainer:
         with torch.no_grad():
             z_tp1 = encode_obs(self.target_backbone, s_tp1)  # (B, D)
             z_g_tgt = encode_obs(self.target_backbone, goals)  # (n_goals, D)
+
+        # Goal noise augmentation: same noise instance for z_g and z_g_tgt so the
+        # Bellman pair (s_t, g̃) and (s_{t+1}, g̃) see the same corrupted goal.
+        if goal_noise_std > 0.0:
+            noise = torch.randn_like(z_g) * goal_noise_std
+            z_g = z_g + noise
+            z_g_tgt = z_g_tgt + noise
 
         # Broadcast: (B, n_goals, D)
         z_t_exp = z_t.unsqueeze(1).expand(-1, n_goals, -1)
@@ -303,7 +317,8 @@ class ValueGuidedTrainer:
                 # Sample goals via hindsight relabeling from this batch's trajectories
                 goals = sample_goals_hindsight(s, n_goals=self.n_goals).contiguous()  # (B*n_goals, C, H, W)
 
-                vf_loss = self.compute_vf_loss(s_t_flat, s_tp1_flat, goals)
+                vf_loss = self.compute_vf_loss(s_t_flat, s_tp1_flat, goals,
+                                               goal_noise_std=self.goal_noise_std)
 
                 total_loss = pred_loss + self.vf_coeff * vf_loss
                 total_loss.backward()
@@ -367,6 +382,8 @@ def parse_args():
                    help="Initialize from this checkpoint")
     p.add_argument("--n_goals", type=int, default=4,
                    help="Number of hindsight goals per batch element")
+    p.add_argument("--goal_noise_std", type=float, default=0.0,
+                   help="Std of Gaussian noise added to goal latent during VF training (matches eval occlusion)")
     return p.parse_args()
 
 
@@ -377,6 +394,7 @@ if __name__ == "__main__":
         variant=args.variant,
         vf_coeff=args.vf_coeff,
         n_goals=args.n_goals,
+        goal_noise_std=args.goal_noise_std,
         epochs=args.epochs,
         output_dir=args.output_dir or f"vg_{args.variant}",
         load_checkpoint=args.load_checkpoint,
