@@ -368,14 +368,12 @@ def run_occlusion_comparison(
             normalizer = trainer.ds.normalizer
 
             # Create eval environments
-            eval_cfg = cfg.eval_cfg.wall_planning
             envs = construct_eval_envs(
-                n_envs=n_envs,
                 seed=42,
-                levels="medium",
-                sample_y_min=eval_cfg.sample_y_min,
-                sample_y_max=eval_cfg.sample_y_max,
-                padding=eval_cfg.padding,
+                wall_config=cfg.data.wall_config,
+                n_envs=n_envs,
+                level="medium",
+                normalizer=normalizer,
             )
 
             # Run simplified MPC
@@ -434,7 +432,8 @@ def run_simple_mpc(
 
     for env in envs:
         # Get initial obs and true goal
-        obs, info = env.reset()
+        # NormEvalWrapper.reset() returns just obs (tensor), not a tuple
+        obs = env.reset()
         obs_t = obs.unsqueeze(0).to(DEVICE)
         target_obs = env.get_target_obs().unsqueeze(0).to(DEVICE)
 
@@ -507,11 +506,12 @@ def run_simple_mpc(
                         act = actions[:, h, :]
                         with torch.no_grad():
                             pred = model.predictor.forward_multiple(
-                                state.unsqueeze(0),
-                                act.unsqueeze(0),
+                                state.unsqueeze(0),  # (1, K, D)
+                                act.unsqueeze(0),    # (1, K, 2)
                                 T=1,
                             )
-                            state = pred.predictions[0].squeeze(0)
+                            # predictions shape: (T+1, K, D); [0]=initial, [-1]=next
+                            state = pred.predictions[-1]
                         diff = state - goal_enc.expand(K, -1)
                         total_cost += diff.pow(2).sum(-1)
                     return total_cost

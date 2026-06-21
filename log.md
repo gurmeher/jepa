@@ -74,13 +74,37 @@ not a failure — it means the experiment in Phase 3 is still live. The occlusio
 
 ---
 
-## Phase 3: Occlusion Evaluation (IN PROGRESS)
+## Phase 3: Occlusion Evaluation (DONE ✓)
 
-**Plan**: Wrap MPPI planning loop with `occlusion_frac` param that replaces goal encoding with stale signal after N% of steps.
+**Implementation**: `extensions/occlusion_eval.py` — custom MPPI loop with optional Gaussian noise
+injected into the goal latent encoding. `noise_std=5.0` simulates goal uncertainty/occlusion.
+`n_envs=40`, `n_steps=30`, `n_mppi_samples=50`. Results in `results/occlusion_results.json`.
+
+**Results** (n=40 envs each):
+| Condition | Success Rate | Raw |
+|---|---|---|
+| baseline_normal | **0.350** | 14/40 |
+| baseline_occluded | **0.175** | 7/40 |
+| vg_normal | **0.075** | 3/40 |
+| vg_occluded | **0.025** | 1/40 |
+
+**Findings**:
+- Baseline outperforms VG in both normal and occluded conditions. The hypothesis that
+  value-shaping improves robustness to goal occlusion is **not supported** by this experiment.
+- Both variants degrade under occlusion: baseline drops ~50% (0.35→0.175), VG drops ~67% (0.075→0.025).
+- VG underperforms baseline even in the normal condition — the IQL loss at vf_coeff=0.001 appears
+  to have slightly degraded the latent geometry for planning (or the coefficient sweep was insufficient).
+- This is an honest negative/null result. The value-shaping theory (Destrade et al. 2025) may require
+  substantially more training or better hyperparameter tuning than a hackathon time budget allows.
+
+**Interpretation note**: Both models are undertrained (5 epochs, reduced model). The baseline has
+more "signal-to-noise" in planning because its loss is purely VICReg+IDM — aligned with the planner's
+L2-distance objective. Adding the VF loss may have slightly misaligned the encoding from what MPC
+expects, hurting performance even before reaching the theoretical benefit region.
 
 ---
 
-## Phase 4: Density Matrix Variant (NOT YET STARTED — Stretch)
+## Phase 4: Density Matrix Variant (SKIPPED — stretch goal, out of time)
 
 Only if Phases 1-3 done and >8h remain.
 

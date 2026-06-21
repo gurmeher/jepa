@@ -5,4 +5,4 @@ pldm_repo/
 __pycache__/
 *.pyc
 .DS_Store
-results/
+# results/ — keep tracked
