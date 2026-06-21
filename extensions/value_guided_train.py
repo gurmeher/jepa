@@ -105,6 +105,7 @@ class ValueGuidedTrainer:
         ema_decay: float = 0.995,
         goal_reach_eps: float = 0.1,
         goal_noise_std: float = 0.0,
+        vf_warmup_epochs: int = 0,
         epochs: Optional[int] = None,
         output_dir: Optional[str] = None,
         load_checkpoint: Optional[str] = None,
@@ -129,6 +130,7 @@ class ValueGuidedTrainer:
         self.ema_decay = ema_decay
         self.goal_reach_eps = goal_reach_eps
         self.goal_noise_std = goal_noise_std
+        self.vf_warmup_epochs = vf_warmup_epochs
 
         # IQL hyperparams (exact from paper)
         if variant == "euclidean":
@@ -284,8 +286,20 @@ class ValueGuidedTrainer:
 
         all_losses = []
 
+        def effective_vf_coeff(epoch):
+            """Linear warmup: λ=0 for warmup_epochs, then ramps to target over next warmup_epochs."""
+            w = self.vf_warmup_epochs
+            if w == 0 or epoch >= 2 * w:
+                return self.vf_coeff
+            if epoch < w:
+                return 0.0
+            return self.vf_coeff * (epoch - w) / w
+
+        ckpt_path = self.output_root / f"vg_{self.variant}_final.ckpt"
+
         for epoch in tqdm(range(trainer.epoch, trainer.config.epochs + 1), desc="Epoch"):
             epoch_losses = []
+            lam = effective_vf_coeff(epoch)
 
             for batch_step, batch in tqdm(
                 enumerate(trainer.ds), desc="Batch", leave=False
@@ -309,18 +323,14 @@ class ValueGuidedTrainer:
                 # ── VF loss ─────────────────────────────────────────────────
                 T, B = s.shape[0], s.shape[1]
 
-                # Flatten time: treat all T steps as separate observations
-                # s_t = s[:-1] (all but last), s_tp1 = s[1:] (all but first)
-                s_t_flat   = s[:-1].contiguous().reshape(-1, *s.shape[2:])   # ((T-1)*B, C, H, W)
-                s_tp1_flat = s[1:].contiguous().reshape(-1, *s.shape[2:])    # ((T-1)*B, C, H, W)
-
-                # Sample goals via hindsight relabeling from this batch's trajectories
-                goals = sample_goals_hindsight(s, n_goals=self.n_goals).contiguous()  # (B*n_goals, C, H, W)
+                s_t_flat   = s[:-1].contiguous().reshape(-1, *s.shape[2:])
+                s_tp1_flat = s[1:].contiguous().reshape(-1, *s.shape[2:])
+                goals = sample_goals_hindsight(s, n_goals=self.n_goals).contiguous()
 
                 vf_loss = self.compute_vf_loss(s_t_flat, s_tp1_flat, goals,
                                                goal_noise_std=self.goal_noise_std)
 
-                total_loss = pred_loss + self.vf_coeff * vf_loss
+                total_loss = pred_loss + lam * vf_loss
                 total_loss.backward()
 
                 optimizer.step()
@@ -334,28 +344,27 @@ class ValueGuidedTrainer:
                     "pred_loss": float(pred_loss),
                     "vf_loss": float(vf_loss),
                     "total_loss": float(total_loss),
+                    "lam": lam,
                 })
 
             avg = {k: np.mean([x[k] for x in epoch_losses]) for k in epoch_losses[0]}
-            print(f"Epoch {epoch}: pred={avg['pred_loss']:.4f} vf={avg['vf_loss']:.4f} total={avg['total_loss']:.4f}")
-            all_losses.append({"epoch": epoch, **avg})
+            print(f"Epoch {epoch} (λ={lam:.5f}): pred={avg['pred_loss']:.4f} vf={avg['vf_loss']:.4f} total={avg['total_loss']:.4f}")
+            all_losses.append({"epoch": epoch, "lam": lam, **avg})
 
-        # ── Save checkpoint ─────────────────────────────────────────────────
-        ckpt_path = self.output_root / f"vg_{self.variant}_final.ckpt"
-        # Save in PLDM-compatible format (model_state_dict key) so PLDM eval can load it
-        torch.save({
-            "model_state_dict": trainer.model.state_dict(),  # PLDM eval expects this key
-            "target_backbone_state_dict": self.target_backbone.state_dict(),
-            "optimizer_state_dict": optimizer.state_dict(),
-            "epoch": epoch,
-            "step": step,
-            "sample_step": step * self.cfg.data.offline_wall_config.batch_size,
-            "variant": self.variant,
-            "vf_coeff": self.vf_coeff,
-            "tau": self.tau,
-            "gamma": self.gamma,
-        }, ckpt_path)
-        print(f"\nCheckpoint saved: {ckpt_path}")
+            # Save after every epoch so a hard kill always leaves a usable checkpoint
+            torch.save({
+                "model_state_dict": trainer.model.state_dict(),
+                "target_backbone_state_dict": self.target_backbone.state_dict(),
+                "optimizer_state_dict": optimizer.state_dict(),
+                "epoch": epoch,
+                "step": step,
+                "sample_step": step * self.cfg.data.offline_wall_config.batch_size,
+                "variant": self.variant,
+                "vf_coeff": self.vf_coeff,
+                "lam": lam,
+            }, ckpt_path)
+
+        print(f"\nFinal checkpoint: {ckpt_path}")
 
         # ── Save loss log ───────────────────────────────────────────────────
         log_path = self.output_root / f"vg_{self.variant}_losses.json"
@@ -384,6 +393,8 @@ def parse_args():
                    help="Number of hindsight goals per batch element")
     p.add_argument("--goal_noise_std", type=float, default=0.0,
                    help="Std of Gaussian noise added to goal latent during VF training (matches eval occlusion)")
+    p.add_argument("--vf_warmup_epochs", type=int, default=0,
+                   help="λ=0 for first N epochs, linear ramp to target λ over next N epochs")
     return p.parse_args()
 
 
@@ -395,6 +406,7 @@ if __name__ == "__main__":
         vf_coeff=args.vf_coeff,
         n_goals=args.n_goals,
         goal_noise_std=args.goal_noise_std,
+        vf_warmup_epochs=args.vf_warmup_epochs,
         epochs=args.epochs,
         output_dir=args.output_dir or f"vg_{args.variant}",
         load_checkpoint=args.load_checkpoint,
